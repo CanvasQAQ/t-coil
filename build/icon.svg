@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="tile" d="M385 100h254c100 0 150 0 201 35a185 185 0 0 1 49 49c35 51 35 101 35 201v254c0 100 0 150-35 201a185 185 0 0 1-49 49c-51 35-101 35-201 35H385c-100 0-150 0-201-35a185 185 0 0 1-49-49c-35-51-35-101-35-201V385c0-100 0-150 35-201a185 185 0 0 1 49-49c51-35 101-35 201-35Z"/>
+    <linearGradient id="graphite" x2="0" y2="1">
+      <stop stop-color="#34415a"/>
+      <stop offset=".54" stop-color="#202a40"/>
+      <stop offset="1" stop-color="#131b2d"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".26"/>
+      <stop offset=".65" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="tap" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="508" y2="642">
+      <stop stop-color="#fafbff"/>
+      <stop offset="1" stop-color="#8b9eff"/>
+    </linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.4">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+  </defs>
+  <use href="#tile" y="15" fill="#070d1c" opacity=".28" filter="url(#shadow)"/>
+  <use href="#tile" fill="url(#graphite)" stroke="url(#edge)" stroke-width="5"/>
+  <g fill="none" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="url(#tap)" d="M512 480v214"/>
+    <path stroke="#fafbff" d="M222 480h66a112 112 0 0 1 224 0 112 112 0 0 1 224 0h66"/>
+  </g>
+  <circle cx="512" cy="694" r="51" fill="#8b9eff"/>
+</svg>

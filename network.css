@@ -1,0 +1,99 @@
+#termValues { line-height: 1.55; margin-top: 4px }
+#sourceBar {
+  display: flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line);
+}
+#sourceBar button { padding-inline: 7px; height: 30px }
+#sPorts { min-width: 0; margin-left: -7px }
+#sPorts::before { content: ""; width: 16px; height: 2.5px; flex: none; background: #bb456a }
+#sourceName { color: var(--ink); text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.ports-label { font-size: 12px; margin-left: 4px }
+#sourceRange { white-space: nowrap }
+#sFit { margin-left: auto; color: var(--accent) }
+#sClear { width: 30px }
+#sClear svg { width: 15px }
+@media (max-width: 1050px) {
+  #sourceRange { display: none }
+}
+@media (max-width: 510px) {
+  #sourceBar { gap: 2px }
+  #sourceBar button { font-size: 12px }
+  #sPorts { gap: 5px }
+  .ports-label { margin: 0 }
+}
+
+/* The title and action row remain available while long forms scroll. */
+.sheet {
+  --pad: 24px;
+  color: inherit; padding: 0; border: 1px solid var(--line); border-radius: 15px;
+  max-height: 94dvh; width: min(528px,94vw); max-width: 96vw; font-size: 13px;
+  box-shadow: 0 20px 64px #14192d28, 0 3px 12px #14192d0c; overflow: hidden;
+}
+.sheet[open] { display: flex; flex-direction: column }
+.sheet::backdrop { background: #14192638 }
+.sheet h2 { font-size: 17px; font-weight: 600 }
+.sheet h3, .sheet p, .rail label { overflow-wrap: anywhere }
+.sheet p { color: var(--muted); margin-top: 4px; font-size: 12px; line-height: 1.6 }
+.sheet p:empty { display: none }
+.sheet .problem { color: #984717 }
+.sheet .actions, .file-row, .r1-row, .rail {
+  display: flex; align-items: center; gap: 10px;
+}
+.sheet .actions {
+  justify-content: flex-end; flex-wrap: wrap; padding: 14px var(--pad);
+  border-top: 1px solid var(--line);
+}
+.sheet .primary { color: white; background: var(--accent); padding-inline: 15px }
+.sheet .primary:hover:enabled { color: white; background: #3644b8 }
+.sheet .primary:disabled { background: #e6e8ed; color: #747a89 }
+#sTitle { padding: 20px var(--pad) 0 }
+.port-body { overflow: auto; overscroll-behavior: contain; padding: 16px var(--pad) }
+#sSource { flex: 1; min-width: 0 }
+#sChoose { color: var(--accent); padding-inline: 7px; flex-shrink: 0 }
+#sSource[hidden] + #sChoose {
+  width: 100%; height: 132px; flex-direction: column; gap: 4px; font-size: 14px;
+  border: 1px dashed #bfc4d5; border-radius: 10px; background: #fafaff;
+}
+#sSource[hidden] + #sChoose:hover { background: #f3f4fd; border-color: var(--accent) }
+#sSource[hidden] + #sChoose svg { width: 25px; height: 25px; margin-bottom: 7px }
+#sSource:not([hidden]) + #sChoose .file-types { display: none }
+.file-types, #r1Estimate { color: var(--muted); font-size: 12px; font-weight: 400 }
+#signals {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px;
+  margin: 16px 0; padding-top: 16px; border-top: 1px solid var(--line);
+}
+#signals label { font-size: 12px; font-weight: 550 }
+#signals select { display: block; margin-top: 5px; width: 100%; font-weight: 400; max-width: 100% }
+.sheet select { font-size: 13px; height: 34px; border-color: #d7dae2 }
+#sDialog .box { width: 108px; height: 34px; min-width: 0 }
+.rail { margin-bottom: 8px }
+.rail label { flex: 1; min-width: 0 }
+.rail select { width: 108px }
+#sRails:has(.box:not([hidden])) .rail { display: grid; grid-template-columns: 1fr 108px 108px }
+.r1-row { margin: 16px 0 6px; border-top: 1px solid var(--line); padding-top: 14px }
+#r1Estimate { margin-left: auto }
+.port-examples { display: flex; gap: 6px; margin: 10px 0 0 -7px }
+.port-examples:has(#sDemo[hidden]) { display: none }
+.port-examples button { color: var(--accent); font-size: 12px; padding-inline: 6px }
+.port-body .hint { margin-top: 14px }
+#sSummary, #sLoad { text-wrap: balance }
+#sError { flex: 1 0 200px; margin: 0; max-height: 20dvh; overflow: auto }
+@media (max-width: 660px) {
+  .sheet { --pad: 16px; max-height: 96dvh }
+  .sheet h2 { font-size: 15px }
+  .sheet .actions { padding-block: 10px; gap: 6px }
+  #sTitle { padding-top: 15px }
+  #signals { gap: 6px }
+  .file-row { flex-wrap: wrap; align-items: flex-start }
+  #sSource { flex-basis: 170px }
+  .rail { gap: 5px }
+  .rail select, #sDialog .box { width: 96px }
+  #sRails:has(.box:not([hidden])) .rail { grid-template-columns: 1fr 96px 96px }
+  .sheet select { font-size: 12px; padding-inline: 3px }
+  .r1-row { display: grid; grid-template-columns: 1fr auto; gap: 0 6px }
+  .r1-row .box { grid-column: 2; grid-row: 1/3 }
+  #r1Estimate { margin: 0 }
+}
+@media (pointer: coarse) {
+  .sheet .actions button, #sDialog button, .sheet select, #sDialog .box { min-height: 44px }
+}

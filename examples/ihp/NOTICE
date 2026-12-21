@@ -1,0 +1,7 @@
+ind_ct_n2_d82_w4_s4_ihp-sg13g2.s3p
+SPDX-FileCopyrightText: 2026 Volker Muehlhaus
+SPDX-License-Identifier: Apache-2.0
+
+The original Touchstone data is also embedded in compare.json and independent.json.
+Source and attribution for this file:
+https://github.com/iic-jku/snp2le/blob/95fe03dab6df86fdb7369a9d8daef6cc018714af/REUSE.toml

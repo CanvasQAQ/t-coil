@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; connect-src 'none'">
+  <title>T-coil · 频响分析</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="network.css">
+  <link rel="stylesheet" href="fit.css">
+  <script defer src="circuit.js"></script>
+  <script defer src="touchstone.js"></script>
+  <script defer src="extraction.js"></script>
+  <script defer src="fit-diagnostics.js"></script>
+  <script defer src="fit-analysis.js"></script>
+  <script defer src="network.js"></script>
+  <script defer src="plot.js"></script>
+  <script defer src="workspace.js"></script>
+  <script defer src="draft.js"></script>
+  <script defer src="fit-ui.js"></script>
+  <script defer src="network-ui.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 1 1 0 11h-3" transform="translate(0 -1)"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H18a2 2 0 0 1 2 2v2M2 18l2.8-6a2 2 0 0 1 1.8-1h14a1.2 1.2 0 0 1 1.2 1.7L19 19a2 2 0 0 1-1.9 1H4a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 3v6h9V3M7 21v-8h10v8"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3.5 15v4a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-4 5v3l-9-9h3l5-4 1-3Zm-5 12-6 6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 10A8 8 0 1 1 6 17M4 5v5h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+  <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2 16h4c6 0 4-11 9-11s3 14 7 14"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3c3 0 3-8 6-8s2 16 5 16 2-8 6-8"/></symbol>
+</svg>
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#23283a"/><path d="M4 13h2a4 4 0 0 1 8 0 4 4 0 0 1 8 0h2m-10 0v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="20" r="2" fill="#a5b4ff"/></svg>
+    <h1>T-coil</h1>
+    <button id="panel" aria-label="收起参数" title="收起参数" aria-controls="inspector"><svg><use href="#i-panel"/></svg><span>参数</span></button>
+  </div>
+  <nav class="tabs" aria-label="分析视图">
+    <button data-tab="gain">带载增益</button>
+    <button data-tab="transfer" title="Vout / Vin 与 |Vout − Vin|">端口传输</button>
+    <button data-tab="device">线圈本体</button>
+    <button data-tab="model">等效电路</button>
+  </nav>
+  <div class="files">
+    <input type="file" id="importFile" accept=".json" hidden>
+    <button id="open" aria-label="打开方案" title="打开方案"><svg><use href="#i-open"/></svg><span>打开</span></button>
+    <button id="save" aria-label="保存方案" title="保存方案"><svg><use href="#i-save"/></svg><span>保存</span></button>
+    <button id="export" popovertarget="exportOptions" aria-label="导出 SVG"><svg><use href="#i-export"/></svg>导出<svg class="chevron"><use href="#i-chevron"/></svg></button>
+    <div id="exportOptions" class="menu" popover>
+      <button id="exportView">当前曲线 SVG</button>
+      <button id="exportReport">带载与器件报告 SVG</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <aside id="inspector" aria-label="电路参数">
+    <div class="aside-head">
+      <button id="examples" popovertarget="exampleOptions" title="切换示例"><span id="status">基础示例</span><svg class="chevron"><use href="#i-chevron"/></svg></button>
+      <div id="exampleOptions" class="menu" popover>
+        <button id="reset"><svg><use href="#i-reset"/></svg>恢复基础示例</button>
+        <button id="preset" data-example="peak"><svg><use href="#i-peak"/></svg>峰化示例</button>
+        <button data-example="termination">终端位置对比</button>
+        <button data-example="midpoint">中点悬空对比</button>
+      </div>
+      <button class="icon" id="undo" title="撤销参数修改" aria-label="撤销参数修改" disabled><svg><use href="#i-back"/></svg></button>
+      <button class="icon" id="redo" title="重做参数修改" aria-label="重做参数修改" disabled><svg><use href="#i-back"/></svg></button>
+      <button class="icon" id="closePanel" aria-label="关闭参数"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <button id="returnPreset" hidden><svg><use href="#i-back"/></svg>返回原参数</button>
+    <details open id="coils">
+      <summary>耦合线圈<span id="coilSummary"></span></summary>
+      <div class="coil-diagram">
+        <div id="inductances"></div>
+        <svg viewBox="0 0 264 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M7 17H32a8.5 8.5 0 0 1 17 0 8.5 8.5 0 0 1 17 0 8.5 8.5 0 0 1 17 0 8.5 8.5 0 0 1 17 0H164a8.5 8.5 0 0 1 17 0 8.5 8.5 0 0 1 17 0 8.5 8.5 0 0 1 17 0 8.5 8.5 0 0 1 17 0H257"/>
+          <circle cx="5" cy="17" r="3"/><circle cx="132" cy="17" r="3" fill="currentColor"/><circle cx="259" cy="17" r="3"/>
+          <path id="tap" d="M0 20v8" stroke-width="2"/>
+        </svg>
+      </div>
+      <div data-fields="l split k"></div>
+    </details>
+    <details open id="load">
+      <summary>外接负载<span id="loadSummary"></span></summary>
+      <div class="segments" role="group" aria-label="终端电阻接地位置">
+        <button data-term="mid"><svg viewBox="0 0 24 20"><path d="M2 4h20M12 4v4l-2 2 4 2-2 2v2m-4 0h8m-6 3h4"/></svg>中点端接</button>
+        <button data-term="out"><svg viewBox="0 0 24 20"><path d="M2 4h17v4l-2 2 4 2-2 2v2m-4 0h8m-6 3h4"/></svg>输出端接</button>
+      </div>
+      <div class="pair" data-fields="rs rl"></div>
+      <div id="calibration">
+        <label class="check" title="目标总阻 = IN 到 MID 的直流电阻 + Rterm，不包含源阻 Rs"><input id="calibrated" type="checkbox">校准 IN → MID → 地总电阻</label>
+        <div id="termValues" class="derived" hidden></div>
+      </div>
+      <div data-fields="cm co"></div>
+    </details>
+    <details id="losses">
+      <summary>绕组损耗<span id="lossSummary"></span></summary>
+      <div data-fields="r"></div>
+      <label class="check" title="仅作趋势试算。修改自感和时，直流电阻按相同比例变化。"><input type="checkbox" id="scaleR">总电阻随自感同比变化</label>
+      <label class="check"><input type="checkbox" id="linked">两段电阻按自感比例分配</label>
+      <div id="resistance" data-fields="rsplit" hidden></div>
+      <div id="resistors" class="derived"></div>
+      <div data-fields="hf pole" class="pair"></div>
+      <div id="acLoss" class="derived"></div>
+    </details>
+    <details id="parasitics">
+      <summary>内部寄生<span id="capSummary"></span></summary>
+      <div class="segments" role="group" aria-label="寄生电容模型">
+        <button data-caps="simple">简化</button><button data-caps="independent">独立</button>
+      </div>
+      <div id="simpleCaps" data-fields="cp cb" class="pair"></div>
+      <div id="independentCaps" hidden>
+        <div data-fields="cin ctap cout" class="pair triple"></div>
+        <div data-fields="c12 c23 c13" class="pair triple"></div>
+        <div class="derived" id="capSum"></div>
+      </div>
+    </details>
+  </aside>
+  <main>
+    <div id="sourceBar" hidden>
+      <button id="sPorts" title="端口设置"><span id="sourceName"></span><span class="ports-label">端口设置</span><svg class="chevron"><use href="#i-chevron"/></svg></button>
+      <span id="sourceRange"></span>
+      <button id="sFit">提取参数</button>
+      <button id="sClear" class="icon" aria-label="移除 S 参数" title="移除 S 参数"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="chart-head">
+      <div id="probe">
+        <div class="mode">
+          <h2 id="formula"></h2>
+          <button class="icon" id="info" popovertarget="note" title="查看测量说明" aria-label="查看测量说明"><svg><use href="#i-info"/></svg></button>
+          <div popover id="note"></div>
+        </div>
+        <output id="reading" aria-live="off"></output>
+      </div>
+      <label class="target">目标频率<span class="box"><input id="target" type="number" step="any" required min="0.01" max="100" aria-label="目标频率">GHz</span></label>
+      <h2 id="modelTitle" hidden>有损 T-coil 等效电路</h2>
+      <div class="tools">
+        <button id="sImport" aria-label="导入 S 参数" title="导入 S 参数"><svg><use href="#i-plus"/></svg>导入 S 参数</button>
+        <button id="pin"><svg><use href="#i-pin"/></svg><span>固定参考</span></button>
+        <button id="expand" class="icon" title="放大图表" aria-label="放大图表"><svg><use href="#i-expand"/></svg></button>
+      </div>
+    </div>
+    <section id="analysis" aria-label="频率响应">
+      <div class="plot">
+        <svg id="chart" role="slider" tabindex="0" aria-label="移动频率游标" aria-valuemin="0.01"></svg>
+      </div>
+      <div class="axis">
+        <label for="end">扫频</label><select id="end" aria-label="对数扫频范围"></select>
+        <div id="overview">
+          <svg id="navigator" role="slider" tabindex="0" aria-label="平移可见频段"></svg>
+        </div>
+        <div id="zoomBar">
+          <button class="icon" id="zoomOut" aria-label="缩小频段视图" title="缩小频段视图"><svg><use href="#i-minus"/></svg></button>
+          <span id="zoom"></span>
+          <button class="icon" id="zoomIn" aria-label="放大频段视图" title="放大频段视图"><svg><use href="#i-plus"/></svg></button>
+          <button id="full">全频</button>
+        </div>
+      </div>
+      <div id="readings" aria-live="polite">
+        <table aria-label="目标频率读数"><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="foot"><span id="measurement"></span><span id="srf" hidden></span></div>
+    </section>
+    <section id="model" aria-labelledby="modelTitle" hidden>
+      <div class="diagram">
+      <svg id="schematic" viewBox="0 0 850 160" role="img" aria-label="有损 T-coil 等效电路">
+      <g fill="none" stroke="#3a4556" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M26 85V66H58l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6H180
+         l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6H247
+         a10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0H495
+         l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6H562
+         a10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0H777"/>
+        <path d="M26 115V135H720M422 135v9m-10 0h20m-16 5h12m-9 5h6"/>
+        <path id="outGround" d="M720 135H777"/>
+        <g id="termBranch">
+          <circle cx="0" cy="66" r="2.2" fill="#263145"/>
+          <path d="M0 66V79l-6 4 12 8 -12 8 12 8 -12 8 6 4V135"/>
+          <text x="13" y="104" fill="#263145" stroke="none" font-size="15">Rterm</text>
+        </g>
+        <circle cx="26" cy="100" r="15"/><path d="M17 100q4 -12 9 0t9 0"/>
+        <path id="cap" d="M337 66v29m-10 0h20m-20 7h20m-10 0v33"/>
+        <use href="#cap" x="327"/>
+        <g stroke="#4359df"><use href="#cap" x="-197"/><use href="#cap" x="134"/><use href="#cap" x="383"/>
+        <path d="M140 66V18H426m0 -10v20m8 -20v20m0 -10h286V66"/>
+        <g id="extraBridges" display="none">
+          <path d="M162 66V-13H269m0 -10v20m8 -20v20m0 -10H551m0 -10v20m8 -20v20m0 -10H698V66M390 -13V66"/>
+          <g fill="#4359df" stroke="none"><circle cx="162" cy="66" r="2.5"/><circle cx="390" cy="-13" r="2.5"/><circle cx="390" cy="66" r="2.5"/><circle cx="698" cy="66" r="2.5"/></g>
+          <path fill="white" stroke="none" d="M386 15h8v6h-8z"/>
+          <path d="M390 13v10"/>
+          <g stroke="none" fill="#4359df" text-anchor="middle" font-size="15">
+            <text x="273" y="-28">C₁₂</text><text x="555" y="-28">C₂₃</text>
+          </g>
+        </g></g>
+        <path d="M302 39Q433 19 581 39" stroke-dasharray="3 4"/>
+      </g>
+      <g fill="#263145"><circle cx="140" cy="66" r="3"/><circle cx="337" cy="66" r="3"/><circle cx="471" cy="66" r="3"/><circle cx="664" cy="66" r="3"/><circle cx="720" cy="66" r="3"/><circle cx="244" cy="54" r="2.6"/><circle cx="559" cy="54" r="2.6"/></g>
+      <g font-size="15" fill="#263145" text-anchor="middle">
+        <text x="26" y="56">Vs</text><text x="82" y="48">Rs</text><text x="119" y="48">Vin</text><text x="204" y="48">R₁</text><text x="287" y="50">L₁</text>
+        <text x="519" y="48">R₂</text><text x="601" y="50">L₂</text><text x="430" y="47">k</text>
+        <text x="310" y="118">Cmid</text><text x="638" y="118">Cout</text><text id="tapLabel" x="390" y="54">Vmid</text><text x="777" y="50">Vout</text>
+        <g fill="#4359df" id="capLabels"><text x="458" y="13">Cb</text><text x="114" y="118">Cp/4</text><text x="498" y="118">Cp/2</text><text x="746" y="118">Cp/4</text></g>
+      </g>
+      </svg></div>
+      <div id="nodes"></div>
+      <details class="model-notes">
+        <summary>模型与计算约定</summary>
+        <p>Vs 为源电阻前的开路电压。Rterm 只接在所选节点与地之间。中点端接时，Rterm 与 Cmid 并联，输出端仅外接 Cout。输出端接时，Rterm 与 Cout 并联。直通将输入、中点、输出短接，保留 Rterm 与两只外接电容。</p>
+        <p>理想模型仅加入互感线圈。两支路电流均由左向右，M = k√(L₁L₂)，正 k 表示串联助磁。固定的是 L₁ + L₂，串联总电感还包含 2M。</p>
+        <p>简化模式把 Cp 按 1∶2∶1 分给 IN、MID、OUT，仅 IN 与 OUT 之间跨接 Cb。独立模式分别设置三个节点的对地电容与三对节点间的电容。图中 1、2、3 表示 IN、MID、OUT，与文件的端口编号无关。外接 Cmid 和 Cout 另计。</p>
+        <p>图中 R₁、R₂ 分别代表直流电阻与附加阻抗串联。附加阻抗合计为 Rₕ × jf / (fₚ + jf)，按电阻比例分配，等效为并联 R、L 支路。低频时它增加感抗，高频时实部趋近 Rₕ。将 Rₕ 设为 0 可关闭。</p>
+        <p>校准模式下，目标总阻为 IN 到 MID 的直流电阻加上 Rterm，不含 Rs。直通和理想模型没有绕组电阻。有损模型和 S 参数分别扣除各自的 R₁。</p>
+        <p>线圈本体测试移除 Rs、Rterm、Cmid、Cout，保留内部寄生。首次自谐振取扫频内 Im(Z) 首次从正变负的位置。端接改变后，带载带宽与器件自谐振频率可以不同。导入的 S 参数仅在文件频带内插值。</p>
+      <p>「总电阻随自感同比变化」只在修改自感和时同比调整直流电阻。手动改电阻会更新比例。这是趋势试算的假设，高频损耗、耦合系数和寄生电容仍需按实际版图校准。</p>
+      </details>
+    </section>
+  </main>
+</div>
+<dialog id="drawer" aria-label="电路参数"></dialog>
+<dialog id="sDialog" class="sheet" aria-labelledby="sTitle">
+  <h2 id="sTitle">导入 S 参数</h2>
+  <div class="port-body">
+    <div class="file-row">
+      <input type="file" id="sFile" accept=".s3p,.s4p,.s5p,.ts" hidden>
+      <div id="sSource" hidden>
+        <h3 id="sName"></h3>
+        <p id="sSummary"></p>
+      </div>
+      <button id="sChoose">
+        <svg aria-hidden="true"><use href="#i-open"/></svg>
+        <span id="sChooseText">选择或拖入文件</span>
+        <span class="file-types">.s3p · .s4p · .s5p · .ts</span>
+      </button>
+    </div>
+    <div class="port-examples">
+      <button id="sDemo">三端口示例</button>
+      <button id="sDemoRails">五端口示例</button>
+    </div>
+    <div id="sConfig" hidden>
+      <div id="signals">
+        <label>IN<select id="sIn"></select></label>
+        <label>MID<select id="sMid"></select></label>
+        <label>OUT<select id="sOut"></select></label>
+      </div>
+      <div id="sRails"></div>
+      <p id="railHelp" hidden>仅在电源轨交流阻抗足够低时选择交流接地。</p>
+      <div class="r1-row">
+        <label for="sR1" title="仅用于校准端接。留空自动估计，不约束参数拟合。">IN → MID 直流电阻</label>
+        <span id="r1Estimate"></span>
+        <span class="box"><input id="sR1" type="number" step="any" min="0" max="100000" placeholder="自动" aria-describedby="r1Estimate">Ω</span>
+      </div>
+      <p id="sLoad"></p>
+    </div>
+    <p class="hint">仅限裸线圈，不含 Rs、Rterm、Cmid、Cout。<br>文件仅在本机处理，随草稿和方案保存。</p>
+  </div>
+  <div class="actions">
+    <p class="problem" id="sError" role="alert"></p>
+    <button id="sCancel">取消</button><button id="sApply" class="primary" disabled>叠加曲线</button>
+  </div>
+</dialog>
+<dialog id="fitDialog" class="sheet" aria-labelledby="fitTitle">
+  <div class="fit-heading">
+    <div>
+      <h2 id="fitTitle">提取等效参数</h2>
+      <p id="fitName"><span id="fitSource"></span><span id="fitBand"></span></p>
+    </div>
+    <div class="segments" role="group" aria-label="拟合电容模型">
+      <button id="fitSimple">简化寄生</button><button id="fitIndependent">独立寄生</button>
+    </div>
+  </div>
+  <div class="band">
+    <div class="fit-range">
+      <label for="fitLow">频段 A</label>
+      <span class="box"><input type="number" step="any" min="0" id="fitLow" aria-label="A 频段下限" required></span>–
+      <span class="box"><input type="number" step="any" min="0" id="fitHigh" aria-label="A 频段上限" required></span> GHz
+    </div>
+    <div class="fit-range">
+      <label class="check"><input type="checkbox" id="fitCompare" aria-controls="otherBand">对比频段 B</label>
+      <div class="fit-range" id="otherBand" hidden>
+        <span class="box"><input type="number" step="any" min="0" id="fitLowB" aria-label="B 频段下限" required></span>–
+        <span class="box"><input type="number" step="any" min="0" id="fitHighB" aria-label="B 频段上限" required></span> GHz
+      </div>
+    </div>
+  </div>
+  <div id="fitBody">
+    <table id="fitTable" aria-label="等效参数拟合结果">
+      <thead><tr><th>参数</th><th>当前模型</th><th class="lock-cell">锁定值</th>
+        <th id="fitColumnA"><span id="fitSingle">拟合结果</span><button id="selectFitA" aria-label="选择拟合结果 A" hidden>拟合 A</button></th>
+        <th id="fitColumnB" hidden><button id="selectFitB" aria-label="选择拟合结果 B">拟合 B</button></th>
+        <th id="fitDelta" title="所选拟合值减去当前模型">差值</th>
+        <th title="参数变化 1% 时复 S 的局部均方根变化量">灵敏度</th>
+      </tr></thead>
+      <tbody id="fitRows"></tbody>
+    </table>
+    <div id="fitReport" hidden>
+      <p id="fitDerived"></p>
+      <details id="fitDiagnostics">
+        <summary id="fitSummary"></summary>
+        <p id="fitWeak"></p>
+        <p id="fitPairs"></p>
+        <p id="fitMethod"></p>
+      </details>
+    </div>
+  </div>
+  <div class="actions">
+    <div class="fit-status">
+      <p id="fitWarning" class="problem" role="alert"></p>
+      <p id="fitStats" role="status"></p>
+    </div>
+    <button id="fitClose">关闭</button>
+    <button id="fitRun" class="primary" hidden>重新拟合</button>
+    <button id="fitApply" class="primary" title="只更新线圈参数，保留外接负载与校准设置" disabled>应用到模型</button>
+  </div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "t-coil",
+  "productName": "T-coil",
+  "version": "0.4.0",
+  "description": "T-coil 频响对比与参数分析",
+  "repository": "github:CanvasQAQ/t-coil",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "pack": "CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir --arm64 --publish never && codesign --force --deep --sign - dist/mac-arm64/T-coil.app"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0",
+    "playwright": "1.65.1"
+  },
+  "build": {
+    "appId": "io.github.canvasqaq.tcoil",
+    "electronDownload": {
+      "checksums": {
+        "electron-v45.4.1-darwin-arm64.zip": "d080c3b05a01bd16137f2c12ab9ebf083c577757fe846844ba325bafa8e8bdf4"
+      }
+    },
+    "files": [
+      "desktop/*.cjs",
+      "index.html",
+      "*.css",
+      "*.js",
+      "examples/layout-demo.s3p",
+      "examples/rails-demo.s5p",
+      "examples/验证记录.md",
+      "examples/ihp/independent.json",
+      "examples/ihp/LICENSE",
+      "examples/ihp/NOTICE",
+      "examples/sky130/independent.json",
+      "examples/sky130/LICENSE"
+    ],
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.developer-tools",
+      "identity": null
+    }
+  },
+  "overrides": {
+    "tar@7": "8.1.12",
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    },
+    "minimatch@9 || 10": "11.0.20"
+  }
+}

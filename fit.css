@@ -1,0 +1,128 @@
+/* All six internal capacitances share the editor's existing field style. */
+#parasitics .triple { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px }
+.triple .box { gap: 3px; padding-inline: 6px }
+.triple input[type=number] { width: 30px; font-size: 12px }
+#capSum { margin-top: 8px }
+#fitDialog { width: min(832px,96vw) }
+.fit-heading, .fit-range, #fitDialog .band, .lock-cell div {
+  display: flex; align-items: center; gap: 8px;
+}
+.fit-heading { justify-content: space-between; padding: 19px var(--pad) 0 }
+.fit-heading > div:first-child { min-width: 0 }
+#fitName { display: flex; gap: 10px; min-width: 0; white-space: nowrap; margin-top: 2px }
+#fitSource { overflow: hidden; text-overflow: ellipsis }
+#fitBand::before { content: "·"; margin-right: 10px }
+#fitDialog .band {
+  padding: 16px var(--pad); gap: 28px; border-bottom: 1px solid var(--line);
+  flex-wrap: wrap; color: var(--muted); font-size: 12px;
+}
+#fitDialog .band .box { width: 84px; min-width: 0; padding-inline: 7px }
+#fitDialog .band label { color: var(--ink); margin: 0 2px 0 0; font-size: 13px }
+#fitBody {
+  margin-inline: var(--pad); overflow: auto; overscroll-behavior: contain;
+  scroll-padding-top: 42px;
+}
+#fitTable {
+  width: 100%; border-spacing: 0; border-collapse: separate; font-size: 13px;
+  text-align: right; color: var(--ink); white-space: nowrap;
+}
+#fitTable th, #fitTable td { padding: 0 8px; height: 34px; font-weight: 400 }
+#fitTable thead { position: sticky; top: 0; z-index: 1; color: var(--muted); font-size: 12px }
+#fitTable thead th { height: 39px; background: white; font-weight: 500 }
+#fitTable tr > :first-child { width: 20%; padding-left: 1px; text-align: left }
+#fitTable tbody th span { color: var(--muted); font-size: 12px; margin-left: 5px }
+#fitTable tbody tr > * { border-top: 1px solid #eff0f3 }
+#fitTable tbody tr:is([data-param="r1"],[data-param="cp"],[data-param="cin"],[data-param="c12"]) > * {
+  border-top-color: #dce0e7;
+}
+#fitTable tbody tr:hover { background: #fafafa }
+#fitTable td:not(.lock-cell) { width: 14% }
+#fitTable td:last-child, #fitTable tr > :nth-last-child(2) { color: var(--muted); font-size: 12px }
+#fitTable td.weak { color: #935219 }
+#fitTable td.weak::after { content: " 弱"; font-size: 12px }
+#fitTable[data-selection="0"] tr > :nth-child(4), #fitTable[data-selection="1"] tr > :nth-child(5) {
+  color: #3546c2; background: #f4f5ff; font-weight: 550;
+}
+#fitTable button {
+  width: 100%; justify-content: flex-end; color: inherit; font-size: 12px; padding: 0;
+  gap: 5px; border: 0;
+}
+#fitTable button::before {
+  content: ""; box-sizing: border-box; width: 12px; height: 12px; border: 1px solid #9ea4b2;
+  border-radius: 50%; background: white;
+}
+#fitTable button[aria-pressed=true]::before { border: 4px solid var(--accent) }
+#fitTable button:hover:enabled { background: transparent; color: var(--accent) }
+#fitTable .lock-cell { width: 114px; text-align: left; padding: 0 10px 0 18px }
+.lock-cell div { width: 96px }
+.lock-cell input[type=checkbox] { margin: 0; width: 15px; height: 15px; flex: none }
+.lock-cell input[type=number] {
+  border: 1px solid #d8dce5; border-radius: 5px; height: 25px; padding: 0 6px; font-size: 12px;
+}
+.lock-cell input[type=number]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px #4655d518 }
+.lock-cell input[type=number]:invalid { border-color: #bc3924 }
+#fitReport { position: sticky; left: 0; border-top: 1px solid var(--line); padding: 11px 0 }
+#fitDerived { margin: 0; color: var(--ink) }
+#fitDiagnostics { font-size: 12px; padding-top: 5px; line-height: 1.65; color: var(--muted) }
+#fitSummary {
+  color: #50576a; width: fit-content; outline-offset: -1px;
+  min-height: 24px; font-size: 12px; font-weight: 500; gap: 8px;
+}
+#fitPairs, #fitWeak { color: #89521a }
+.fit-status { margin-right: auto; flex: 1 0 320px }
+#fitWarning { margin: 0; max-height: 13dvh; overflow: auto }
+#fitStats { color: #434c61; margin: 0; white-space: pre-line; word-break: keep-all; text-wrap: balance }
+@media (max-height: 790px) {
+  #fitDialog { max-height: 97dvh }
+  #fitTable th, #fitTable td { height: 27px }
+  #fitTable thead th { height: 34px }
+  .fit-heading { padding-top: 10px }
+  #fitDialog .band, #fitDialog .actions, #fitReport { padding-block: 6px }
+  #fitDiagnostics { padding-top: 0 }
+}
+@media (max-width: 780px) {
+  #fitDialog { --pad: 14px }
+  #fitDialog .band { gap: 8px 16px; padding-block: 10px }
+  #fitDialog .band .box { width: 73px }
+  #fitTable td, #fitTable th { padding-inline: 5px; font-size: 12px }
+}
+@media (max-width: 660px) {
+  #fitDialog { --pad: 12px }
+  .fit-heading { padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 3px 8px }
+  .fit-heading > div:first-child { display: contents }
+  .fit-heading .segments { grid-area: 1/2 }
+  #fitName { grid-column: 1/-1 }
+  #fitDialog .segments button { padding-inline: 7px; font-size: 12px }
+  .fit-range { gap: 6px }
+  #fitDialog .band label { width: 85px; font-size: 12px; gap: 5px; white-space: nowrap }
+  #fitDialog .band .box { width: clamp(65px,21vw,100px) }
+  #fitDialog .actions { gap: 5px }
+  .fit-status { flex-basis: 100% }
+
+  /* Start with both results next to the pinned parameter names. */
+  #fitTable tr { display: flex; align-items: stretch; width: max-content }
+  #fitTable tr > :is(th,td) {
+    display: flex; align-items: center; justify-content: end;
+    flex: 0 0 80px; padding-inline: 4px; font-size: 12px;
+  }
+  #fitTable tr > :first-child {
+    position: sticky; left: 0; background: white; box-shadow: 1px 0 var(--line);
+    flex-basis: 119px; justify-content: start; padding-left: 0;
+  }
+  #fitTable:has(#fitSingle[hidden]) tr > :nth-child(2) { order: 1 }
+  #fitTable tr > .lock-cell { order: 2; flex-basis: 117px; justify-content: start; padding-left: 12px }
+  #fitTable tr > :nth-child(6) { flex-basis: 98px }
+  #fitBody { scroll-padding-left: 119px; container-type: inline-size; scrollbar-width: thin }
+  #fitDerived { text-wrap: balance }
+}
+@media (max-width: 430px) {
+  #fitTable tr > :is(:nth-child(2),:nth-child(4),:nth-child(5)) {
+    flex-basis: calc((100cqw - 119px) / 2);
+  }
+}
+@media (pointer: coarse) {
+  #fitTable th, #fitTable td, #fitTable thead th, #fitDialog .band .box { height: 44px }
+  #fitTable button { height: 40px }
+  .lock-cell input[type=checkbox] { width: 20px; height: 20px }
+  .lock-cell input[type=number] { height: 36px }
+}
