@@ -151,26 +151,36 @@
     q:['Q = Im(Z) / Re(Z)，负值表示容性','输出接地，中点外部开路。无损时 Q 不定义，以横线表示。']
   };
   // Both the schematic and its values lead to the same parameter fields.
+  const capNames={cp:'Cp',cb:'Cb',cin:'C₁g',ctap:'C₂g',cout:'C₃g',c12:'C₁₂',c23:'C₂₃',c13:'C₁₃'};
   function renderComponents(p) {
     const {l1,l2,m,r1,r2}=Circuit.branches(p);
     const item=(label,id,value,unit=W.fields[id][1])=>
-      `<button data-field="${id}" title="编辑${W.fields[id][0]}"><span>${label}</span><strong>${Network.fmt(value)} ${unit}</strong></button>`;
+      `<button data-field="${id}" title="编辑${$(id).getAttribute('aria-label')}"><span>${label}</span><strong>${Network.fmt(value)} ${unit}</strong></button>`;
     const branch=p.linked?'r':'rsplit';
-    const groups=[
+    const capFields=p.independent?W.caps:W.simple;
+    const coil=[
       ['耦合线圈', item('L₁','l',l1), item('L₂','split',l2,'pH'), item('k','k',p.k), item('M','k',m,'pH')],
-      ['外接负载', item('Rs','rs',p.rs),item('Rterm','rl',Circuit.termination(p)),item('Cmid','cm',p.cm),item('Cout','co',p.co)],
       ['绕组损耗', item('R₁','r',r1),item('R₂',branch,r2,'Ω'),item('Rₕ','hf',p.hf),item('fₚ','pole',p.pole)],
-      ['内部寄生',...(p.independent?W.caps:W.simple).map((id,i)=>item(
-        (p.independent?['C₁g','C₂g','C₃g','C₁₂','C₂₃','C₁₃']:['Cp','Cb'])[i],id,p[id]))]
+      ['内部寄生',...capFields.map(id=>item(capNames[id],id,p[id]))]
     ];
-    $('nodes').innerHTML=`<p>${Plot.termination(p)}</p>`+
-      groups.map(([label,...items])=>`<div><h3>${label}</h3>${items.join('')}</div>`).join('');
-    const fields={Rs:'rs',Rterm:'rl',Cmid:'cm',Cout:'co','L₁':'l','L₂':'split',k:'k','R₁':'r','R₂':branch,
-      Cb:'cb','Cp/4':'cp','Cp/2':'cp','C₁g':'cin','C₂g':'ctap','C₃g':'cout','C₁₂':'c12','C₂₃':'c23','C₁₃':'c13'};
-    for (const text of $('schematic').querySelectorAll('text')) {
-      const field=fields[text.textContent];
-      if (field) text.dataset.field=field;
-    }
+    $('coilValues').querySelector('.value-groups').innerHTML=coil.map(([label,...items])=>
+      `<div><h4>${label}</h4>${items.join('')}</div>`).join('');
+    const termination=Plot.termination(p);
+    const load=p.term==='mid' && p.calibrated?`中点校准 · 总阻 ${Network.fmt(p.rl)} Ω`:termination;
+    $('externalValues').querySelector('.value-groups').innerHTML=`<p title="${termination}">${load}</p>`+
+      item('Rs','rs',p.rs)+item('Rterm','rl',Circuit.termination(p))+item('Cmid','cm',p.cm)+item('Cout','co',p.co);
+
+    $('secondLoss').dataset.field=branch;
+    $('termBranch').setAttribute('transform',p.term==='mid'?'translate(420 0)':'translate(684 0)');
+    $('extraBridges').setAttribute('display',p.independent?'inline':'none');
+    const caps=p.independent?['c13','cin','ctap','cout']:['cb','cp','cp','cp'];
+    caps.forEach((id,i)=>{
+      const el=$('capLabels').children[i];
+      el.dataset.field=id;
+      el.textContent=id==='cp' ? (i===2?'Cp/2':'Cp/4') : capNames[id];
+    });
+    $('schematic').setAttribute('aria-label','有损 T-coil，线圈本体含耦合线圈、绕组损耗和内部寄生。'+
+      Plot.capText(p)+'。外接电路含信号源 Vs、源阻 Rs、中点 Cmid 和输出 Cout。'+termination+'。');
   }
   function syncView() {
     const {tab,p,zoom} = state;
@@ -184,15 +194,6 @@
     for (const el of [$('probe'),$('target').closest('label'),$('pin'),$('expand')]) el.hidden = tab==='model';
     $('exportView').disabled = tab==='model';
     if (tab==='model') {
-      const mid = p.term==='mid';
-      $('termBranch').setAttribute('transform',mid?'translate(390 0)':'translate(777 0)');
-      $('outGround').setAttribute('display',mid?'none':'inline');
-      $('schematic').setAttribute('viewBox',p.independent?'0 -58 870 218':'0 -14 870 174');
-      $('extraBridges').setAttribute('display',p.independent?'inline':'none');
-      $('tapLabel').setAttribute('x',p.independent?361:390);
-      const names=p.independent?['C₁₃','C₁g','C₂g','C₃g']:['Cb','Cp/4','Cp/2','Cp/4'];
-      Array.from($('capLabels').children).forEach((el,i)=>{el.textContent=names[i];});
-      $('schematic').setAttribute('aria-label','有损 T-coil，'+Plot.termination(p)+'。'+Plot.capText(p)+'。中点和输出分别外接 Cmid 和 Cout。');
       renderComponents(p);
       return;
     }

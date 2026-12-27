@@ -173,45 +173,104 @@
     </section>
     <section id="model" aria-labelledby="modelTitle" hidden>
       <div class="diagram">
-      <svg id="schematic" viewBox="0 0 850 160" role="img" aria-label="有损 T-coil 等效电路">
-      <g fill="none" stroke="#3a4556" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M26 85V66H58l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6H180
-         l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6H247
-         a10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0H495
-         l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6H562
-         a10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0H777"/>
-        <path d="M26 115V135H720M422 135v9m-10 0h20m-16 5h12m-9 5h6"/>
-        <path id="outGround" d="M720 135H777"/>
-        <g id="termBranch">
-          <circle cx="0" cy="66" r="2.2" fill="#263145"/>
-          <path d="M0 66V79l-6 4 12 8 -12 8 12 8 -12 8 6 4V135"/>
-          <text x="13" y="104" fill="#263145" stroke="none" font-size="15">Rterm</text>
-        </g>
-        <circle cx="26" cy="100" r="15"/><path d="M17 100q4 -12 9 0t9 0"/>
-        <path id="cap" d="M337 66v29m-10 0h20m-20 7h20m-10 0v33"/>
-        <use href="#cap" x="327"/>
-        <g stroke="#4359df"><use href="#cap" x="-197"/><use href="#cap" x="134"/><use href="#cap" x="383"/>
-        <path d="M140 66V18H426m0 -10v20m8 -20v20m0 -10h286V66"/>
-        <g id="extraBridges" display="none">
-          <path d="M162 66V-13H269m0 -10v20m8 -20v20m0 -10H551m0 -10v20m8 -20v20m0 -10H698V66M390 -13V66"/>
-          <g fill="#4359df" stroke="none"><circle cx="162" cy="66" r="2.5"/><circle cx="390" cy="-13" r="2.5"/><circle cx="390" cy="66" r="2.5"/><circle cx="698" cy="66" r="2.5"/></g>
-          <path fill="white" stroke="none" d="M386 15h8v6h-8z"/>
-          <path d="M390 13v10"/>
-          <g stroke="none" fill="#4359df" text-anchor="middle" font-size="15">
-            <text x="273" y="-28">C₁₂</text><text x="555" y="-28">C₂₃</text>
+        <svg id="schematic" viewBox="0 0 840 326" role="img" aria-label="有损 T-coil 等效电路">
+          <defs>
+            <path id="ground" d="M-10 0h20m-16 5h12m-9 5h6"/>
+            <g id="shunt">
+              <path d="M0 0v24m-11 0h22m-22 7h22m-11 0v22"/>
+              <use href="#ground" y="53"/>
+            </g>
+            <path id="resistor" d="M0 0l4 -6 8 12 8 -12 8 12 8 -12 8 12 4 -6"/>
+            <g id="winding">
+              <path d="M0 0a10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0 10 10 0 0 1 20 0"/>
+              <circle cx="-4" cy="-12" r="2.6" fill="currentColor" stroke="none"/>
+            </g>
+          </defs>
+
+          <g id="coilCircuit">
+            <rect class="coil-boundary" x="1" y="1" width="838" height="207" rx="10"/>
+            <text class="zone-name" x="18" y="29">线圈本体</text>
+            <g class="wires">
+              <path d="M156 126h46m48 0h22m80 0h136m80 0h22m48 0h46"/>
+              <use href="#resistor" x="202" y="126"/>
+              <use href="#winding" x="272" y="126"/>
+              <use href="#winding" x="488" y="126"/>
+              <use href="#resistor" x="590" y="126"/>
+              <path d="M338 100Q420 78 502 100" stroke-dasharray="3 4"/>
+              <path d="M156 126v82M420 126v82M684 126v82"/>
+              <g class="parasitic">
+                <path d="M88 126H156V34H416m0 -11v22m8 -22v22m0 -11H684V126H752"/>
+                <use href="#shunt" x="88" y="126"/>
+                <use href="#shunt" x="382" y="126"/>
+                <use href="#shunt" x="752" y="126"/>
+                <g id="extraBridges" display="none">
+                  <path d="M156 70H284m0 -11v22m8 -22v22m0 -11H548m0 -11v22m8 -22v22m0 -11H684M382 70v56"/>
+                  <g fill="currentColor" stroke="none">
+                    <circle cx="156" cy="70" r="3"/><circle cx="382" cy="70" r="3"/><circle cx="684" cy="70" r="3"/>
+                    <text x="304" y="63" data-field="c12">C₁₂</text>
+                    <text x="568" y="63" data-field="c23">C₂₃</text>
+                  </g>
+                </g>
+              </g>
+            </g>
+            <g fill="currentColor">
+              <circle cx="156" cy="126" r="3.3"/><circle cx="382" cy="126" r="3"/>
+              <circle cx="420" cy="126" r="3.3"/><circle cx="684" cy="126" r="3.3"/>
+            </g>
+            <g text-anchor="middle">
+              <text x="226" y="108" data-field="r">R₁</text>
+              <text x="312" y="104" data-field="l">L₁</text>
+              <text x="420" y="113" data-field="k">k</text>
+              <text x="528" y="104" data-field="split">L₂</text>
+              <text x="614" y="108" id="secondLoss" data-field="r">R₂</text>
+            </g>
+            <g class="parasitic" id="capLabels">
+              <text x="436" y="27">Cb</text>
+              <text x="71" y="159" text-anchor="end">Cp/4</text>
+              <text x="365" y="159" text-anchor="end">Cp/2</text>
+              <text x="769" y="159">Cp/4</text>
+            </g>
+            <text x="168" y="192">Vin</text><text x="432" y="192">Vmid</text><text x="672" y="192" text-anchor="end">Vout</text>
           </g>
-        </g></g>
-        <path d="M302 39Q433 19 581 39" stroke-dasharray="3 4"/>
-      </g>
-      <g fill="#263145"><circle cx="140" cy="66" r="3"/><circle cx="337" cy="66" r="3"/><circle cx="471" cy="66" r="3"/><circle cx="664" cy="66" r="3"/><circle cx="720" cy="66" r="3"/><circle cx="244" cy="54" r="2.6"/><circle cx="559" cy="54" r="2.6"/></g>
-      <g font-size="15" fill="#263145" text-anchor="middle">
-        <text x="26" y="56">Vs</text><text x="82" y="48">Rs</text><text x="119" y="48">Vin</text><text x="204" y="48">R₁</text><text x="287" y="50">L₁</text>
-        <text x="519" y="48">R₂</text><text x="601" y="50">L₂</text><text x="430" y="47">k</text>
-        <text x="310" y="118">Cmid</text><text x="638" y="118">Cout</text><text id="tapLabel" x="390" y="54">Vmid</text><text x="777" y="50">Vout</text>
-        <g fill="#4359df" id="capLabels"><text x="458" y="13">Cb</text><text x="114" y="118">Cp/4</text><text x="498" y="118">Cp/2</text><text x="746" y="118">Cp/4</text></g>
-      </g>
-      </svg></div>
-      <div id="nodes"></div>
+
+          <g id="externalCircuit">
+            <text class="zone-name" x="18" y="237">外接电路</text>
+            <g class="wires">
+              <path d="M156 208v46H134m-48 0H58v12m0 30v11M420 208v46M684 208v46"/>
+              <use href="#resistor" x="86" y="254"/>
+              <circle cx="58" cy="281" r="15"/><path d="M49 281q4 -12 9 0t9 0"/>
+              <use href="#ground" x="58" y="307"/>
+              <use href="#shunt" x="420" y="254"/>
+              <use href="#shunt" x="684" y="254"/>
+              <g fill="white">
+                <circle cx="156" cy="208" r="4"/><circle cx="420" cy="208" r="4"/><circle cx="684" cy="208" r="4"/>
+              </g>
+            </g>
+            <text x="36" y="287" text-anchor="end">Vs</text>
+            <text x="110" y="287" text-anchor="middle" data-field="rs">Rs</text>
+            <text x="401" y="287" text-anchor="end" data-field="cm">Cmid</text>
+            <text x="665" y="287" text-anchor="end" data-field="co">Cout</text>
+            <g id="termBranch">
+              <g class="wires">
+                <circle cx="0" cy="254" r="3" fill="currentColor" stroke="none"/>
+                <path d="M0 254H68v8l-6 3 12 6 -12 6 12 6 -12 6 12 6 -6 3v9"/>
+                <use href="#ground" x="68" y="307"/>
+              </g>
+              <text x="83" y="287" data-field="rl">Rterm</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div id="nodes">
+        <section id="coilValues" aria-labelledby="coilTitle">
+          <h3 id="coilTitle">线圈本体</h3>
+          <div class="value-groups"></div>
+        </section>
+        <section id="externalValues" aria-labelledby="externalTitle">
+          <h3 id="externalTitle">外接电路</h3>
+          <div class="value-groups"></div>
+        </section>
+      </div>
       <details class="model-notes">
         <summary>模型与计算约定</summary>
         <p>Vs 为源电阻前的开路电压。Rterm 只接在所选节点与地之间。中点端接时，Rterm 与 Cmid 并联，输出端仅外接 Cout。输出端接时，Rterm 与 Cout 并联。直通将输入、中点、输出短接，保留 Rterm 与两只外接电容。</p>
