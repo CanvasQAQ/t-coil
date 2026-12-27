@@ -2,7 +2,11 @@ node_modules/
 dist/
 npm-debug.log*
 
-output/
+# Keep only the standalone Linux CLI under version control.
+**/output/*
+!/output/linux-x86_64/
+/output/linux-x86_64/*
+!/output/linux-x86_64/tcoil-fit
 .playwright-cli/
 /preview.svg
 /preview-log.svg

@@ -11,21 +11,24 @@
   const fmt=x=>Number.isFinite(x)?String(+x.toPrecision(5)):'—';
   const frequency=f=>f===0?'DC':f<1?fmt(f*1000)+' MHz':fmt(f)+' GHz';
 
-  function parseFile(name,text) {
+  // The native file reader supplies the byte count before decoding UTF-8.
+  function parseFile(name,text,bytes) {
     const ext=typeof name==='string' && name.match(/\.(s([345])p|ts)$/i);
     if (!ext || name.length>512) throw Error('请选择 .s3p、.s4p、.s5p 或 .ts 文件。');
-    if (typeof text!=='string' || text.length>limit || new TextEncoder().encode(text).length>limit) throw Error('S 参数文件不能超过 16 MB。');
+    if (typeof text!=='string' || text.length>limit || (bytes??new TextEncoder().encode(text).length)>limit) throw Error('S 参数文件不能超过 16 MB。');
     const data=T.parse(text,ext[2]?Number(ext[2]):undefined);
     if (data.rows.length<2 || data.rows.at(-1).f<=.01 || data.rows[0].f>=200) {
       throw Error('至少需要两个频点，且数据须覆盖 10 MHz 至 200 GHz 内的一段频带。');
     }
     return data;
   }
-  function suggestedOrder(data) {
-    const used=new Set();
-    const indices=[/^(in|vin|input|inp)$/, /^(mid|middle|tap|vmid|ct|center)$/, /^(out|vout|output)$/]
-      .map(pattern=>data.names.findIndex(name=>pattern.test((name||'').trim().toLowerCase())));
-    for(const i of indices) if(i>=0) used.add(i);
+  function suggestedOrder(data,{requireNames=false}={}) {
+    const matches=[/^(in|vin|input|inp)$/, /^(mid|middle|tap|vmid|ct|center)$/, /^(out|vout|output)$/]
+      .map(pattern=>data.names.flatMap((name,i)=>pattern.test((name||'').trim().toLowerCase())?[i]:[]));
+    // Only the interactive importer can ask the user to review a guess.
+    if (requireNames && matches.some(ports=>ports.length!==1)) return null;
+    const indices=matches.map(ports=>ports[0]??-1);
+    const used=new Set(indices);
     const rest=data.z0.map((_,i)=>i).filter(i=>!used.has(i));
     rest.sort((a,b)=>Number(/vdd|vss|gnd/i.test(data.names[a]))-Number(/vdd|vss|gnd/i.test(data.names[b])));
     return indices.map(i=>i===-1?rest.shift():i);

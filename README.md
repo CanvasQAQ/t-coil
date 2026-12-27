@@ -19,6 +19,65 @@
 - 点「打开」或直接拖入 JSON 方案。自动保留当前草稿和上一次可撤销的修改。打开、恢复示例、改参数均可撤销。需要长期保存或分享时使用「保存」，导出的 JSON 包含参数、视图、参考和临时示例的返回状态，不包含撤销记录。
 - ⌘O 打开方案，⌘S 另存方案，⌘⇧E 导出当前曲线。在「等效电路」页会导出带载与器件报告。导出菜单也可以随时选取全频报告，报告只使用当前参数。
 
+## 单独提取 T-coil 参数
+
+只需将对应平台的 `tcoil-fit` 复制到数据所在目录。两版共用命令行参数和 JSON 格式，运行时都无需安装 Node.js 或 Electron。
+
+| 平台 | 打包命令 | 可执行文件 |
+| --- | --- | --- |
+| Linux x86_64 | `npm run build:linux-x64` | [`output/linux-x86_64/tcoil-fit`](output/linux-x86_64/tcoil-fit) |
+| macOS 13 及以上，Apple 芯片和 Intel 通用 | `npm run build:exe` | `output/tcoil-fit` |
+
+仓库已包含 Linux x86_64 可执行文件。克隆后可在 Linux 上直接执行 `./output/linux-x86_64/tcoil-fit examples/layout-demo.s3p`，无需构建。
+
+将程序复制到仿真服务器后，可在数据目录中按以下方式运行。若传输后丢失执行权限，先执行 `chmod +x ./tcoil-fit`。
+
+```sh
+./tcoil-fit --help
+./tcoil-fit coil.s3p --ports 1,3,2 > result.json
+./tcoil-fit coil.s4p --load 4=short \
+  --independent --band 0:5 --lock r1=1.906 --lock r2=2.245
+```
+
+- 输入为裸中心抽头线圈的单端 `.s3p`、`.s4p`、`.s5p` 或 3–5 端口 `.ts`。普通两端口 `.s2p` 不适用。端口名缺失或有歧义时必须按 IN、MID、OUT 指定文件端口号，从 1 开始。附加端口默认交流接地，可用 `--load 4=open` 或 `--load 4=50` 改为开路或 50 Ω 接地。
+- 与界面共用拟合算法，默认全带、简化寄生模型。每次拟合一个频段，比较 A/B 时分别运行。用 `--help` 查看可锁定的参数和单位。
+- 成功时标准输出为一份 JSON。失败时错误写入标准错误并返回非零退出码。`ideal` 是从包含损耗和寄生的拟合结果中取出的自感、耦合系数与互感，M = k√(L₁L₂)。合成示例为 210 pH、140 pH、0.38 和约 65.16 pH。自感和与端口测得的有效电感含义不同。
+- `loss`、`capacitance_fF` 分别给出损耗和内部寄生。高频附加损耗为零且未锁定转折频率时，`fp_GHz` 为 `null`。使用前检查 `warnings`、难以单独确定的参数 `fit.weak`、带内复 S 误差 `fit.rms` 和全文件误差 `fit.fullRms`。误差衡量完整模型的拟合质量，单独保留理想线圈后响应会改变。
+
+Python 可直接运行放在当前目录下的可执行文件，读取标准输出。
+
+```python
+import json, subprocess
+
+result = json.loads(subprocess.check_output(
+    ['./tcoil-fit', 'coil.s3p', '--ports', '1,3,2']
+))
+print(result['ideal'], result['fit']['rms'], result['warnings'])
+```
+
+### 从源码重新生成
+
+**Linux x86_64**　开发机需要 `cc`、GNU Make、`tar`、`xz`、`sha256sum` 或 `shasum`，以及 `musl-gcc` 或 Zig。也可在 Mac 上用 Zig 交叉编译。Linux 版静态链接 QuickJS 和 musl，服务器无需安装这些工具或特定版本的 glibc。使用 `./tcoil-fit --licenses` 查看许可。
+
+```sh
+# 无需 Node.js，可在 Linux x86_64 开发机直接构建并试跑
+sh cli/build-linux-x64.sh
+./output/linux-x86_64/tcoil-fit examples/layout-demo.s3p
+```
+
+首次构建会通过 `curl` 下载 [QuickJS 源码](https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz) 并校验 SHA-256。离线构建时将同一压缩包放入 `output/cache/quickjs-2026-06-04.tar.xz` 即可。无需执行 `npm ci`。在 Linux x86_64 上，脚本会在发布成品前试运行。若开发机有 Node.js 18 或更高版本，还会自动在空 PATH 下对照三至五端口样例。交叉编译时用本机 QuickJS 测试相同的字节码，目标文件需在 Linux 上运行。
+
+**macOS**　使用系统自带的 JavaScriptCore。在装有 Xcode 命令行工具的 Mac 上执行 `sh cli/build-macos.sh`。产物使用本地临时签名，未经 Apple 公证。`npm run build:exe` 会额外验证独立运行结果。macOS 可执行文件仅在本地生成。
+
+**Node.js 接口。** 其他平台可用 Node.js 22.12 或更高版本运行 `node cli/tcoil-fit.cjs examples/layout-demo.s3p`。用 `npm run build:cli` 生成可复制的 `output/tcoil-fit.cjs`，也可以作为模块调用。
+
+```js
+const {extractFile, extract} = require('./tcoil-fit.cjs');
+const result = extractFile('coil.s3p', {ports: [1, 3, 2], band: [0, 30]});
+console.log(result.ideal, result.fit.rms, result.warnings);
+// 已有文件文本时可用 extract('coil.s3p', text, {ports: [1, 3, 2]})
+```
+
 ## 用版图 S 参数核对模型
 
 1. 在「外接负载」选「中点端接」，设置 Rs、Cmid、Cout 和终端电阻。输入文件应为**未带上述外接元件及 Rterm 的裸线圈**，否则会重复加载。想保留调参前的有损曲线，可先点「固定参考」。
